@@ -39,16 +39,14 @@ public class GameService {
     }
 
     public GameResponseDTO getGameById(Long id) {
-        Game game = gameRepository.findById(id)
-                .orElseThrow(() -> new NoGameFoundException("Game not found"));
+        Game game = searchGame(id);
 
         return new GameResponseDTO(game);
     }
 
     @Transactional
     public GameResponseDTO updateStatus(Long id, String newStatus) {
-        Game game = gameRepository.findById(id)
-                .orElseThrow(() -> new NoGameFoundException("Game not found"));
+        Game game = searchGame(id);
 
         game.setStatus(GameStatus.fromString(newStatus));
         Game updatedGame = gameRepository.save(game);
@@ -79,9 +77,15 @@ public class GameService {
 
     @Transactional
     public void deleteGame(Long id) {
+        Game game = searchGame(id);
+
+        gameRepository.delete(game);
+    }
+
+    private Game searchGame(Long id) {
         Game game = gameRepository.findById(id)
                 .orElseThrow(() -> new NoGameFoundException("Game not found"));
 
-        gameRepository.delete(game);
+        return game;
     }
 }
